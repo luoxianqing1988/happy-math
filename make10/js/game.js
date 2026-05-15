@@ -16,6 +16,18 @@ const FILE_SOUNDS = {
   bgm: { src: 'audio/bgm.mp3', loop: true, volume: 0.3 },
   celebrate: { src: 'audio/celebrate.mp3' },
   fail: { src: 'audio/fail.mp3' },
+  click_correct: { src: 'audio/click_correct.wav' },
+  click_wrong: { src: 'audio/click_wrong.wav' },
+  pop_up: { src: 'audio/pop_up.wav' },
+  tap_digit: { src: 'audio/tap_digit.wav' },
+  tap_backspace: { src: 'audio/tap_backspace.wav' },
+  tap_confirm: { src: 'audio/tap_confirm.wav' },
+  next_btn: { src: 'audio/next_btn.wav' },
+  fly_dot: { src: 'audio/fly_dot.wav' },
+  merge: { src: 'audio/merge.wav' },
+  reveal: { src: 'audio/reveal.wav' },
+  twinkle: { src: 'audio/twinkle.wav' },
+  slide_basket: { src: 'audio/slide_basket.wav' },
 };
 
 let audioCtx = null;
@@ -25,9 +37,6 @@ let bgmSource = null;
 function ensureAudio() {
   if (audioCtx) return;
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  for (const [name, gen] of Object.entries(GENERATORS)) {
-    try { audioBuffers[name] = { buffer: gen(audioCtx), cfg: {} }; } catch (e) {}
-  }
   for (const [name, cfg] of Object.entries(FILE_SOUNDS)) {
     loadSound(name, cfg);
   }
@@ -69,21 +78,8 @@ function stopBgm() {
   if (bgmSource) { try { bgmSource.stop(); } catch (e) {} bgmSource = null; }
 }
 
-// ---- Sound synthesizers ----
-const GENERATORS = {
-  click_correct: synthesizeClickCorrect,
-  click_wrong: synthesizeClickWrong,
-  pop_up: synthesizePopUp,
-  tap_digit: synthesizeTapDigit,
-  tap_backspace: synthesizeTapBackspace,
-  tap_confirm: synthesizeTapConfirm,
-  next_btn: synthesizeNextBtn,
-  fly_dot: synthesizeFlyDot,
-  merge: synthesizeMerge,
-  reveal: synthesizeReveal,
-  twinkle: synthesizeTwinkle,
-  slide_basket: synthesizeSlideBasket,
-};
+// ---- Sound synthesizers (replaced with WAV files) ----
+const GENERATORS = {};
 
 function createBuffer(ctx, duration, fillFn) {
   const sr = ctx.sampleRate;
@@ -92,148 +88,6 @@ function createBuffer(ctx, duration, fillFn) {
   const d = buf.getChannelData(0);
   fillFn(d, sr, len);
   return buf;
-}
-
-function synthesizeTapDigit(ctx) {
-  return createBuffer(ctx, 0.06, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      d[i] = Math.sin(2 * Math.PI * 800 * t) * Math.max(0, 1 - t / 0.06) * 0.6;
-    }
-  });
-}
-
-function synthesizeTapBackspace(ctx) {
-  return createBuffer(ctx, 0.06, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      d[i] = Math.sin(2 * Math.PI * 500 * t) * Math.max(0, 1 - t / 0.06) * 0.5;
-    }
-  });
-}
-
-function synthesizeTapConfirm(ctx) {
-  return createBuffer(ctx, 0.2, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      if (t < 0.06) {
-        d[i] = Math.sin(2 * Math.PI * 600 * t) * Math.max(0, 1 - t / 0.06) * 0.6;
-      } else if (t > 0.09 && t < 0.17) {
-        const t2 = t - 0.09;
-        d[i] = Math.sin(2 * Math.PI * 800 * t2) * Math.max(0, 1 - t2 / 0.08) * 0.6;
-      }
-    }
-  });
-}
-
-function synthesizePopUp(ctx) {
-  return createBuffer(ctx, 0.12, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      const freq = 400 + 800 * (t / 0.12);
-      d[i] = Math.sin(2 * Math.PI * freq * t) * Math.max(0, 1 - t / 0.12) * 0.5;
-    }
-  });
-}
-
-function synthesizeClickCorrect(ctx) {
-  return createBuffer(ctx, 0.35, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      if (t < 0.12) {
-        d[i] = Math.sin(2 * Math.PI * 523 * t) * Math.max(0, 1 - t / 0.12) * 0.6;
-      } else if (t > 0.16 && t < 0.31) {
-        const t2 = t - 0.16;
-        d[i] = Math.sin(2 * Math.PI * 659 * t2) * Math.max(0, 1 - t2 / 0.15) * 0.6;
-      }
-    }
-  });
-}
-
-function synthesizeClickWrong(ctx) {
-  return createBuffer(ctx, 0.25, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      d[i] = (Math.sin(2 * Math.PI * 150 * t) > 0 ? 1 : -1) * Math.max(0, 1 - t / 0.25) * 0.35;
-    }
-  });
-}
-
-function synthesizeNextBtn(ctx) {
-  return createBuffer(ctx, 0.1, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      const freq = 500 + 500 * (t / 0.1);
-      d[i] = Math.sin(2 * Math.PI * freq * t) * Math.max(0, 1 - t / 0.1) * 0.6;
-    }
-  });
-}
-
-function synthesizeFlyDot(ctx) {
-  return createBuffer(ctx, 0.15, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      const freq = 1000 - 700 * (t / 0.15);
-      const sine = Math.sin(2 * Math.PI * freq * t);
-      const noise = (Math.random() * 2 - 1) * 0.15;
-      d[i] = (sine + noise) * Math.max(0, 1 - t / 0.15) * 0.5;
-    }
-  });
-}
-
-function synthesizeMerge(ctx) {
-  return createBuffer(ctx, 0.25, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      const freq = 100 - 70 * (t / 0.25);
-      const env = Math.max(0, 1 - t / 0.25);
-      d[i] = Math.sin(2 * Math.PI * freq * t) * env * env * 0.7;
-    }
-  });
-}
-
-function synthesizeReveal(ctx) {
-  const notes = [523, 659, 784, 1047];
-  const noteLen = 0.12;
-  const totalDur = noteLen * notes.length + 0.05;
-  return createBuffer(ctx, totalDur, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      const noteIdx = Math.min(Math.floor(t / noteLen), notes.length - 1);
-      const tNote = t - noteIdx * noteLen;
-      if (tNote < noteLen * 0.9) {
-        d[i] = Math.sin(2 * Math.PI * notes[noteIdx] * tNote) * Math.max(0, 1 - tNote / (noteLen * 0.9)) * 0.55;
-      }
-    }
-  });
-}
-
-function synthesizeTwinkle(ctx) {
-  return createBuffer(ctx, 0.8, (d, sr) => {
-    const pings = 10;
-    for (let p = 0; p < pings; p++) {
-      const pingStart = Math.floor(((p + 0.5) / pings + Math.random() * 0.04) * d.length);
-      const pingLen = Math.floor(sr * 0.05);
-      const freq = 1300 + Math.random() * 700;
-      for (let i = 0; i < pingLen && pingStart + i < d.length; i++) {
-        const t = i / sr;
-        d[pingStart + i] += Math.sin(2 * Math.PI * freq * t) * Math.max(0, 1 - t / 0.05) * 0.3;
-      }
-    }
-  });
-}
-
-function synthesizeSlideBasket(ctx) {
-  return createBuffer(ctx, 3.0, (d, sr) => {
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr;
-      const freq = 300 - 220 * (t / 3.0);
-      const sine = Math.sin(2 * Math.PI * freq * t);
-      const noise = (Math.random() * 2 - 1) * 0.08;
-      const env = Math.max(0, 1 - t / 3.0) * 0.45;
-      d[i] = (sine + noise) * env;
-    }
-  });
 }
 
 // ---- Sway timers ----
