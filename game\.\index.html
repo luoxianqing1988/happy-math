@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>快乐算数 - 凑十法</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Step 1: 选择拆分数 -->
+    <div id="step1">
+      <div id="expression">
+        <span class="num-part" data-value="8">8</span>
+        <span class="op">+</span>
+        <span class="num-part" data-value="5">5</span>
+        <span class="op">=</span>
+        <span class="result">?</span>
+      </div>
+      <div id="hint">拆哪个数？</div>
+      <div id="feedback"></div>
+    </div>
+
+    <!-- Step 2: 拆数 (initially hidden) -->
+    <div id="step2" style="display:none">
+      <div id="plates">
+        <div id="plate-big" class="plate">
+          <div class="plate-dots" id="big-dots"></div>
+        </div>
+        <div id="plate-split" class="plate">
+          <div class="plate-dots" id="split-dots"></div>
+        </div>
+      </div>
+      <div id="belt">
+        <div id="belt-track">
+          <div id="basket">
+            <span id="basket-count">0</span>
+          </div>
+        </div>
+      </div>
+      <div id="confirm-area">
+        <button id="confirm-btn">确认</button>
+      </div>
+      <div id="step2-feedback"></div>
+
+      <!-- Step 4: final confirm -->
+      <div id="step4" style="display:none">
+        <button id="step4-confirm-btn">确认</button>
+      </div>
+    </div>
+
+    <!-- Number pad -->
+    <div id="numpad">
+      <div class="numpad-grid">
+        <button class="numpad-btn" data-num="1">1</button>
+        <button class="numpad-btn" data-num="2">2</button>
+        <button class="numpad-btn" data-num="3">3</button>
+        <button class="numpad-btn" data-num="4">4</button>
+        <button class="numpad-btn" data-num="5">5</button>
+        <button class="numpad-btn" data-num="6">6</button>
+        <button class="numpad-btn" data-num="7">7</button>
+        <button class="numpad-btn" data-num="8">8</button>
+        <button class="numpad-btn" data-num="9">9</button>
+        <button class="numpad-btn" data-num="0">0</button>
+        <button class="numpad-btn backspace-btn" data-action="backspace">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
